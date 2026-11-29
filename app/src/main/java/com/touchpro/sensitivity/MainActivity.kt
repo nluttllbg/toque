@@ -15,17 +15,19 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.touchpro.sensitivity.overlay.PanelService
-import com.touchpro.sensitivity.injection.TouchService
+import com.touchpro.sensitivity.injection.ShellBridge
 class HomeModel:ViewModel(){ var search by mutableStateOf(""); var choosing by mutableStateOf(false) }
 class MainActivity:ComponentActivity(){
  private var refresh by mutableIntStateOf(0)
- override fun onResume(){super.onResume();refresh++}
- override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState);setContent { MaterialTheme { val vm:HomeModel=viewModel(); val tick=refresh; val overlay=Settings.canDrawOverlays(this); val access=TouchService.instance!=null
+ override fun onResume(){super.onResume();ShellBridge.connect(applicationContext);refresh++}
+ override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState);ShellBridge.connect(applicationContext);setContent { MaterialTheme { val vm:HomeModel=viewModel(); val tick=refresh; val overlay=Settings.canDrawOverlays(this); val shellState by ShellBridge.status.collectAsState(); val access=shellState=="Shell conectado"
  val apps=remember(tick){packageManager.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER),0).distinctBy{it.activityInfo.packageName}.filter{it.activityInfo.packageName!=packageName}.sortedBy{it.loadLabel(packageManager).toString().lowercase()}}
  Column(Modifier.fillMaxSize().padding(20.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
- Text("Touch Pro",style=MaterialTheme.typography.headlineMedium)
+ Text("Touch Pro Shell",style=MaterialTheme.typography.headlineMedium)
  Button(onClick={startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,Uri.parse("package:$packageName")))}){Text("Sobreposição: ${if(overlay) "ativa" else "ativar"}")}
- Button(onClick={startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))}){Text("Acessibilidade: ${if(access) "ativa" else "ativar"}")}
+ Button(onClick={ShellBridge.authorize(applicationContext)}){Text("Shizuku: $shellState")}
+ Button(onClick={val i=packageManager.getLaunchIntentForPackage("moe.shizuku.privileged.api"); if(i!=null) startActivity(i) else startActivity(Intent(Intent.ACTION_VIEW,Uri.parse("https://shizuku.rikka.app/download/")))}){Text("Abrir Shizuku")}
+ Text("Inicie Shizuku via depuração sem fio ou ADB. Não é necessária acessibilidade.")
  Button(onClick={vm.choosing=true},enabled=overlay && access){Text("Escolher jogo")}
  Button(onClick={stopService(Intent(this@MainActivity,PanelService::class.java))}){Text("Encerrar painel")}
  Text("Modo experimental: gestos são enviados após soltar o dedo.")

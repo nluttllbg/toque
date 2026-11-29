@@ -1,7 +1,2 @@
-# Touch Pro — protótipo experimental
-
-Compile com GitHub Actions (Build Touch Pro APK), Gradle 8.13, JDK 17 e SDK 36. Baixe o artefato TouchPro-APK depois de uma compilação bem-sucedida. APK de debug para testes.
-
-Conceda sobreposição e acessibilidade, escolha um aplicativo. A captura começa desativada. Encerre pelo painel ou pela notificação. Perfis por pacote e backup local. Sem rede.
-
-Limitações: injeção apenas após levantar o dedo, sem multitoque real, continueStroke ou Shizuku. A captura intercepta a tela inteira quando ativada. Não altera o sensor físico. Compatibilidade e compilação precisam ser verificadas; teste primeiro num aplicativo próprio. Respeite as regras de jogos.
+# Touch Pro Shell
+Versão 0.2 experimental. Requer Shizuku iniciado por ADB (UID 2000), autorização do Shizuku e sobreposição. Não usa AccessibilityService, root ou Internet no app. O UserService executa somente comandos input touchscreen tap/swipe com coordenadas validadas. Não há motor nativo, captura global transparente, giro contínuo, multitoque real nem garantia de baixa latência. Captura experimental bloqueia a tela durante o arrasto e reenvia após soltar. Teste num app próprio. Compilação e execução precisam ser verificadas.
